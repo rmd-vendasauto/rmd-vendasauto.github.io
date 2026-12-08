@@ -179,7 +179,7 @@ a{color:var(--rosa)}
   <label class="chave"><span>Permitir comentários</span><input type="checkbox" id="ttCom"></label>
   <label class="chave"><span>Permitir dueto</span><input type="checkbox" id="ttDueto"></label>
   <label class="chave"><span>Permitir costura (stitch)</span><input type="checkbox" id="ttCost"></label>
-  <label class="chave"><span><b>Conteúdo comercial</b><br><small class="nota">Ligado: é propaganda de produto de terceiro (afiliado Shopee). O TikTok mostra "Conteúdo pago".</small></span><input type="checkbox" id="ttMarca" checked></label>
+  <label class="chave"><span><b>Conteúdo comercial</b><br><small class="nota">Ligue quando for propaganda de produto de terceiro (afiliado Shopee). O TikTok mostra "Conteúdo pago".</small></span><input type="checkbox" id="ttMarca"></label>
   <label class="chave"><span>Marcar como feito com ajuda de IA</span><input type="checkbox" id="ttIa" checked></label>
   <label class="chave"><span><b>Mandar como rascunho</b><br><small class="nota">O vídeo vai para as notificações do TikTok e você publica pelo celular.</small></span><input type="checkbox" id="ttRasc"></label>
   <p class="nota" id="ttConsent">Ao postar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Política de Conteúdo de Marca</a> e a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a> do TikTok. O vídeo pode levar alguns minutos para aparecer no perfil.</p>
@@ -257,10 +257,10 @@ function desenhar() {
   posts(); produtos(); ajustes();
 }
 
-const ST = { sem_video: ["esp", "fazendo o vídeo no PC"], rascunho: ["ok", "no TikTok (rascunho)"], aguardando: ["esp", "esperando aprovação"], aprovado: ["ok", "aprovada"], publicado: ["ig", "publicada"], erro: ["erro", "erro"] };
+const ST = { sem_video: ["esp", "fazendo o vídeo no PC"], rascunho: ["ok", "no TikTok (rascunho)"], notiktok: ["ig", "postada no TikTok"], aguardando: ["esp", "esperando aprovação"], aprovado: ["ok", "aprovada"], publicado: ["ig", "publicada"], erro: ["erro", "erro"] };
 function posts() {
   const L = D.posts;
-  $("listaPosts").innerHTML = L.map(p => { const pr = p.va_produtos || {}, st = (p.plataforma === "tiktok" && p.status === "publicado" && !D.ajustes.tiktok_publico) ? ST.rascunho : (ST[p.status] || ["", p.status]);
+  $("listaPosts").innerHTML = L.map(p => { const pr = p.va_produtos || {}, st = (p.plataforma === "tiktok" && p.status === "publicado") ? ((p.roteiro || {}).envio === "rascunho" ? ST.rascunho : ST.notiktok) : (ST[p.status] || ["", p.status]);
     return `<div class="post ${p.status}"><div class="topo"><img src="${esc(pr.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="info" style="flex:1;min-width:0">
       <b style="display:block;font-size:14px">nº ${esc(pr.num)} · ${esc(pr.nome)}</b><small class="nota" style="margin:2px 0">${reais(pr.preco)} · ${p.status === "publicado" ? "publicada " + hora(p.publicado_em) : "agendada " + hora(p.agendado_para)}</small>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${st[0]}">${st[1]}</span>${p.plataforma === "tiktok" ? `<span class="tag tt">TikTok · vídeo</span>` : `<span class="tag ig">Instagram</span>`}</div></div></div>
@@ -338,7 +338,7 @@ let POST_TT = 0, CRIADOR = null;
 async function abrirFolhaTt(id) {
   const p = D.posts.find(x => x.id === id); if (!p) return; POST_TT = id;
   $("ttVid").src = p.video_url; $("ttTitulo").value = p.legenda || ""; msg("msgTtPost", "");
-  for (const k of ["ttCom", "ttDueto", "ttCost", "ttRasc"]) $(k).checked = false;
+  for (const k of ["ttCom", "ttDueto", "ttCost", "ttRasc", "ttMarca"]) $(k).checked = false;
   $("ttPriv").innerHTML = `<option value="">Escolha…</option>`; $("folhaTt").hidden = false;
   if (!D.conexoes.tiktok) { $("ttCriador").innerHTML = `<p class="msg erro">Conecte o TikTok primeiro (aba Ligações).</p>`; $("btTtPostar").disabled = true; return; }
   $("btTtPostar").disabled = false; $("ttCriador").innerHTML = `<small class="nota">Carregando sua conta…</small>`;
